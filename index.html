@@ -24,10 +24,14 @@
     .panel { margin-top:20px; background:white; padding:22px; border-radius:16px; box-shadow:0 8px 28px #153b2910; }
     .hidden { display:none !important; }
     label { display:block; font-weight:600; margin:14px 0 6px; }
-    input { width:100%; border:1px solid #cbd5ce; border-radius:9px; padding:12px; font-size:1rem; }
+    input, textarea { width:100%; border:1px solid #cbd5ce; border-radius:9px; padding:12px; font-size:1rem; font-family:inherit; }
+    textarea { min-height:110px; resize:vertical; }
     .form-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
     .message { margin-top:14px; padding:12px; background:#f5f1e6; border-radius:9px; line-height:1.5; overflow-wrap:anywhere; }
     .small { color:#637067; font-size:.9rem; line-height:1.5; }
+    .share { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .share input { flex:1; min-width:180px; }
+    .tree-card { border:1px solid #e5eadf; border-radius:14px; padding:18px; margin-top:14px; background:#fffdf8; }
     footer { text-align:center; padding:26px 16px; color:#637067; font-size:.9rem; }
     a { color:var(--green2); }
   </style>
@@ -38,7 +42,7 @@
     <p>Give Love. Share Joy. Make Someone’s Christmas.</p>
   </header>
   <main>
-    <section class="hero">
+    <section class="hero" id="homeHero">
       <div class="tree">🎁 🎄 🎁</div>
       <h2>Make someone's Christmas brighter</h2>
       <p class="lead">Create your own gift tree, share its link with friends and family, and receive thoughtful Christmas messages and gifts. Join us in sharing joy.</p>
@@ -52,124 +56,141 @@
       <h2 id="formTitle">Create your account</h2>
       <p class="small">Use an email address you can access. You may need to confirm your email before signing in.</p>
       <form id="authForm">
-        <div id="nameField">
-          <label for="fullName">Full name</label>
-          <input id="fullName" type="text" autocomplete="name" placeholder="Your full name">
-        </div>
-        <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
-        <div class="form-actions">
-          <button id="submitAuth" type="submit">Create account</button>
-          <button class="secondary" id="cancelAuth" type="button">Cancel</button>
-        </div>
+        <div id="nameField"><label for="fullName">Full name</label><input id="fullName" type="text" autocomplete="name" placeholder="Your full name"></div>
+        <label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+        <div class="form-actions"><button id="submitAuth" type="submit">Create account</button><button class="secondary" id="cancelAuth" type="button">Cancel</button></div>
       </form>
       <div id="authMessage" class="message hidden" role="status"></div>
     </section>
 
     <section id="accountPanel" class="panel hidden">
-      <h2>Your account</h2>
-      <p id="accountEmail"></p>
-      <p class="small">Your account connection is working. Gift-tree creation will be added in the next development step.</p>
-      <button id="signOut" class="secondary">Sign out</button>
-      <div id="accountMessage" class="message hidden" role="status"></div>
+      <h2>Your Gift Tree Dashboard</h2>
+      <p id="accountEmail" class="small"></p>
+      <div id="treeExists" class="hidden">
+        <div class="tree-card">
+          <h2 id="myTreeName"></h2>
+          <p id="myTreeGreeting"></p>
+          <p class="small">Your personal sharing link:</p>
+          <div class="share"><input id="shareLink" readonly aria-label="Your sharing link"><button id="copyLink" type="button">Copy link</button></div>
+          <p id="treeStatus" class="small"></p>
+        </div>
+      </div>
+      <div id="createTreeArea">
+        <h2>Create your personal Gift Tree</h2>
+        <p class="small">Choose the name people will see and write a short Christmas greeting. Your sharing link will be created when you save.</p>
+        <form id="treeForm">
+          <label for="treeName">Your full name or display name</label>
+          <input id="treeName" type="text" minlength="2" maxlength="100" required placeholder="Example: Harrison T. Dweh">
+          <label for="treeSlug">Your unique link name</label>
+          <input id="treeSlug" type="text" minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9-]{2,29}" required placeholder="Example: harrison-dweh">
+          <p class="small">Use lowercase letters, numbers, and hyphens only. No spaces.</p>
+          <label for="treeGreeting">Christmas greeting</label>
+          <textarea id="treeGreeting" maxlength="500" placeholder="Write a warm message to your friends and family..."></textarea>
+          <div class="form-actions"><button id="saveTree" type="submit">Create my Gift Tree</button></div>
+        </form>
+      </div>
+      <div id="treeMessage" class="message hidden" role="status"></div>
+      <div class="form-actions"><button id="signOut" class="secondary" type="button">Sign out</button></div>
     </section>
 
-    <section class="panel">
+    <section id="publicTreePanel" class="panel hidden">
+      <div class="tree">🎄🎁</div>
+      <h2 id="publicTreeName"></h2>
+      <p id="publicTreeGreeting" class="lead"></p>
+      <p class="small">This is a Christmas Gift Tree. You can send a kind message or gift in a future update. Gift payments are not enabled yet.</p>
+      <p><a id="backHome" href="./">Visit Christmas Gift Tree</a></p>
+    </section>
+
+    <section class="panel" id="purposePanel">
       <h2>Our purpose</h2>
       <p class="lead">Christmas Gift Tree is a community platform created to make giving easier and help people share kindness, appreciation, and happiness during the Christmas season.</p>
       <p class="small">This is an early development version. Payments are not enabled. Never send anyone your password, verification code, or Mobile Money PIN.</p>
     </section>
   </main>
   <footer>Christmas Gift Tree · Liberia 🇱🇷</footer>
-
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-    // Replace these two placeholders with your Supabase Project URL and Publishable key.
     const SUPABASE_URL = "https://iflgntewjogazwqulkqf.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__MrPDqBR1qyB9P6BJ7oLSw_AXtBn5hy";
-
-    const configured = !SUPABASE_URL.includes("PASTE_") && !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
-    const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
-
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const $ = (id) => document.getElementById(id);
     let mode = "signup";
-
-    function showMessage(text, isAccount = false) {
-      const el = $(isAccount ? "accountMessage" : "authMessage");
-      el.textContent = text;
-      el.classList.remove("hidden");
-    }
+    let currentUser = null;
+    function message(id, text) { const el=$(id); el.textContent=text; el.classList.remove("hidden"); }
+    function hide(id) { $(id).classList.add("hidden"); }
     function openForm(nextMode) {
-      mode = nextMode;
-      $("authPanel").classList.remove("hidden");
-      $("accountPanel").classList.add("hidden");
-      $("formTitle").textContent = mode === "signup" ? "Create your account" : "Sign in";
-      $("submitAuth").textContent = mode === "signup" ? "Create account" : "Sign in";
-      $("nameField").classList.toggle("hidden", mode !== "signup");
-      $("authMessage").classList.add("hidden");
-      $("authForm").reset();
-      $("authPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      mode=nextMode; $("authPanel").classList.remove("hidden"); hide("accountPanel");
+      $("formTitle").textContent=mode==="signup"?"Create your account":"Sign in";
+      $("submitAuth").textContent=mode==="signup"?"Create account":"Sign in";
+      $("nameField").classList.toggle("hidden",mode!=="signup"); hide("authMessage"); $("authForm").reset();
+      $("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
     }
+    function slugify(s) { return s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30); }
     function showAccount(user) {
-      $("authPanel").classList.add("hidden");
-      $("accountPanel").classList.remove("hidden");
-      $("accountEmail").textContent = "Signed in as: " + (user.email || "your account");
+      currentUser=user; hide("authPanel"); hide("publicTreePanel"); $("accountPanel").classList.remove("hidden");
+      $("accountEmail").textContent="Signed in as: "+(user.email||"your account");
+      loadMyTree();
     }
-
-    $("showSignup").addEventListener("click", () => openForm("signup"));
-    $("showLogin").addEventListener("click", () => openForm("login"));
-    $("cancelAuth").addEventListener("click", () => $("authPanel").classList.add("hidden"));
-
-    $("authForm").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!configured) {
-        showMessage("Setup is not finished yet. Add your Supabase Project URL and Publishable key to this file, then publish the website again.");
-        return;
+    async function loadMyTree() {
+      hide("treeMessage"); hide("treeExists"); $("createTreeArea").classList.remove("hidden");
+      const {data,error}=await supabase.from("gift_trees").select("id,slug,display_name,greeting,status").eq("owner_id",currentUser.id).maybeSingle();
+      if(error) { message("treeMessage","We could not load your Gift Tree: "+error.message); return; }
+      if(data) {
+        $("createTreeArea").classList.add("hidden"); $("treeExists").classList.remove("hidden");
+        $("myTreeName").textContent=data.display_name; $("myTreeGreeting").textContent=data.greeting||"Your Christmas greeting will appear here.";
+        const link=new URL(window.location.pathname,window.location.origin); link.searchParams.set("tree",data.slug); $("shareLink").value=link.toString();
+        $("treeStatus").textContent=data.status==="published"?"Your Gift Tree is published and can be viewed by people with the link.":"Your Gift Tree is saved as a draft.";
       }
-      const email = $("email").value.trim();
-      const password = $("password").value;
-      const fullName = $("fullName").value.trim();
-      $("submitAuth").disabled = true;
+    }
+    async function showPublicTree(slug) {
+      hide("homeHero"); hide("authPanel"); hide("accountPanel"); hide("purposePanel");
+      const {data,error}=await supabase.from("gift_trees").select("display_name,greeting").eq("slug",slug).eq("status","published").maybeSingle();
+      $("publicTreePanel").classList.remove("hidden");
+      if(error||!data) { $("publicTreeName").textContent="Gift Tree not found"; $("publicTreeGreeting").textContent="This link may be incorrect, or the Gift Tree is not published."; return; }
+      $("publicTreeName").textContent=data.display_name+"’s Gift Tree"; $("publicTreeGreeting").textContent=data.greeting||"Wishing you a joyful Christmas!";
+    }
+    $("showSignup").addEventListener("click",()=>openForm("signup"));
+    $("showLogin").addEventListener("click",()=>openForm("login"));
+    $("cancelAuth").addEventListener("click",()=>hide("authPanel"));
+    $("authForm").addEventListener("submit",async(e)=>{
+      e.preventDefault(); const email=$("email").value.trim(); const password=$("password").value; const fullName=$("fullName").value.trim();
+      $("submitAuth").disabled=true;
       try {
-        if (mode === "signup") {
-          const { data, error } = await supabase.auth.signUp({
-            email, password,
-            options: { data: { full_name: fullName } }
-          });
-          if (error) throw error;
-          if (data.session) {
-            showAccount(data.user);
-          } else {
-            showMessage("Registration received. Check your email and follow the confirmation link before signing in.");
-          }
+        if(mode==="signup") {
+          const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}});
+          if(error) throw error;
+          if(data.session) showAccount(data.user); else message("authMessage","Registration received. Check your email and follow the confirmation link before signing in.");
         } else {
-          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          showAccount(data.user);
+          const {data,error}=await supabase.auth.signInWithPassword({email,password}); if(error) throw error; showAccount(data.user);
         }
-      } catch (error) {
-        showMessage(error.message || "Something went wrong. Please try again.");
-      } finally {
-        $("submitAuth").disabled = false;
-      }
+      } catch(err) { message("authMessage",err.message||"Something went wrong. Please try again."); }
+      finally { $("submitAuth").disabled=false; }
     });
-
-    $("signOut").addEventListener("click", async () => {
-      if (!supabase) return;
-      const { error } = await supabase.auth.signOut();
-      if (error) showMessage(error.message, true);
-      else $("accountPanel").classList.add("hidden");
+    $("treeName").addEventListener("input",()=>{ if(!$("treeSlug").dataset.edited) $("treeSlug").value=slugify($("treeName").value); });
+    $("treeSlug").addEventListener("input",()=>{ $("treeSlug").dataset.edited="yes"; $("treeSlug").value=slugify($("treeSlug").value); });
+    $("treeForm").addEventListener("submit",async(e)=>{
+      e.preventDefault(); if(!currentUser) return message("treeMessage","Please sign in again before creating your Gift Tree.");
+      const display_name=$("treeName").value.trim(); const slug=$("treeSlug").value.trim(); const greeting=$("treeGreeting").value.trim();
+      if(!/^[a-z0-9][a-z0-9-]{2,29}$/.test(slug)) return message("treeMessage","Your link name must be 3–30 characters using lowercase letters, numbers, and hyphens.");
+      $("saveTree").disabled=true;
+      try {
+        const {data,error}=await supabase.from("gift_trees").insert({owner_id:currentUser.id,slug,display_name,greeting,status:"published"}).select("id").single();
+        if(error) throw error;
+        message("treeMessage","Your Gift Tree has been created!"); await loadMyTree();
+      } catch(err) { message("treeMessage",err.code==="23505"?"That link name is already taken, or your account already has a Gift Tree. Please choose another link name.":(err.message||"We could not create your Gift Tree.")); }
+      finally { $("saveTree").disabled=false; }
     });
-
-    if (configured) {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) showAccount(session.user);
-      supabase.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) showAccount(session.user);
-      });
+    $("copyLink").addEventListener("click",async()=>{
+      try { await navigator.clipboard.writeText($("shareLink").value); $("copyLink").textContent="Copied!"; setTimeout(()=>$("copyLink").textContent="Copy link",1800); }
+      catch { $("shareLink").select(); message("treeMessage","Select and copy the link shown above."); }
+    });
+    $("signOut").addEventListener("click",async()=>{ const {error}=await supabase.auth.signOut(); if(error) message("treeMessage",error.message); else {currentUser=null; hide("accountPanel"); $("homeHero").classList.remove("hidden");} });
+    const params=new URLSearchParams(window.location.search); const publicSlug=params.get("tree");
+    if(publicSlug) await showPublicTree(publicSlug);
+    else {
+      const {data:{session}}=await supabase.auth.getSession(); if(session?.user) showAccount(session.user);
+      supabase.auth.onAuthStateChange((_event,session)=>{ if(session?.user) showAccount(session.user); });
     }
   </script>
 </body>
