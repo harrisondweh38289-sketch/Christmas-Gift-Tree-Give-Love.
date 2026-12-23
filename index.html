@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b2a">
+  <title>Christmas Gift Tree</title>
+  <style>
+    :root { --green:#123b2a; --green2:#1d5b3d; --gold:#e6b84a; --cream:#fffaf0; --ink:#203027; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--cream); color:var(--ink); }
+    header { background:var(--green); color:white; padding:22px 18px; text-align:center; }
+    header h1 { margin:0; font-size:clamp(1.7rem,5vw,2.5rem); }
+    header p { margin:8px 0 0; color:#f4e8c7; }
+    main { width:min(920px,92%); margin:28px auto; }
+    .hero { background:white; border-radius:18px; padding:28px 22px; box-shadow:0 8px 28px #153b2914; text-align:center; }
+    .tree { font-size:3rem; }
+    h2 { color:var(--green); margin:8px 0; }
+    .lead { line-height:1.65; max-width:650px; margin:10px auto 20px; }
+    .actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    button { border:0; border-radius:10px; padding:12px 18px; background:var(--green2); color:white; font-weight:650; font-size:1rem; cursor:pointer; }
+    button.secondary { background:#f2e7ca; color:var(--green); }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .panel { margin-top:20px; background:white; padding:22px; border-radius:16px; box-shadow:0 8px 28px #153b2910; }
+    .hidden { display:none !important; }
+    label { display:block; font-weight:600; margin:14px 0 6px; }
+    input { width:100%; border:1px solid #cbd5ce; border-radius:9px; padding:12px; font-size:1rem; }
+    .form-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    .message { margin-top:14px; padding:12px; background:#f5f1e6; border-radius:9px; line-height:1.5; overflow-wrap:anywhere; }
+    .small { color:#637067; font-size:.9rem; line-height:1.5; }
+    footer { text-align:center; padding:26px 16px; color:#637067; font-size:.9rem; }
+    a { color:var(--green2); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎄 Christmas Gift Tree</h1>
+    <p>Give Love. Share Joy. Make Someone’s Christmas.</p>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="tree">🎁 🎄 🎁</div>
+      <h2>Make someone's Christmas brighter</h2>
+      <p class="lead">Create your own gift tree, share its link with friends and family, and receive thoughtful Christmas messages and gifts. Join us in sharing joy.</p>
+      <div class="actions">
+        <button id="showSignup">Create an account</button>
+        <button class="secondary" id="showLogin">Sign in</button>
+      </div>
+    </section>
+
+    <section id="authPanel" class="panel hidden">
+      <h2 id="formTitle">Create your account</h2>
+      <p class="small">Use an email address you can access. You may need to confirm your email before signing in.</p>
+      <form id="authForm">
+        <div id="nameField">
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" autocomplete="name" placeholder="Your full name">
+        </div>
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+        <div class="form-actions">
+          <button id="submitAuth" type="submit">Create account</button>
+          <button class="secondary" id="cancelAuth" type="button">Cancel</button>
+        </div>
+      </form>
+      <div id="authMessage" class="message hidden" role="status"></div>
+    </section>
+
+    <section id="accountPanel" class="panel hidden">
+      <h2>Your account</h2>
+      <p id="accountEmail"></p>
+      <p class="small">Your account connection is working. Gift-tree creation will be added in the next development step.</p>
+      <button id="signOut" class="secondary">Sign out</button>
+      <div id="accountMessage" class="message hidden" role="status"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Our purpose</h2>
+      <p class="lead">Christmas Gift Tree is a community platform created to make giving easier and help people share kindness, appreciation, and happiness during the Christmas season.</p>
+      <p class="small">This is an early development version. Payments are not enabled. Never send anyone your password, verification code, or Mobile Money PIN.</p>
+    </section>
+  </main>
+  <footer>Christmas Gift Tree · Liberia 🇱🇷</footer>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    // Replace these two placeholders with your Supabase Project URL and Publishable key.
+    const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+    const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+    const configured = !SUPABASE_URL.includes("PASTE_") && !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
+    const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+
+    const $ = (id) => document.getElementById(id);
+    let mode = "signup";
+
+    function showMessage(text, isAccount = false) {
+      const el = $(isAccount ? "accountMessage" : "authMessage");
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+    function openForm(nextMode) {
+      mode = nextMode;
+      $("authPanel").classList.remove("hidden");
+      $("accountPanel").classList.add("hidden");
+      $("formTitle").textContent = mode === "signup" ? "Create your account" : "Sign in";
+      $("submitAuth").textContent = mode === "signup" ? "Create account" : "Sign in";
+      $("nameField").classList.toggle("hidden", mode !== "signup");
+      $("authMessage").classList.add("hidden");
+      $("authForm").reset();
+      $("authPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function showAccount(user) {
+      $("authPanel").classList.add("hidden");
+      $("accountPanel").classList.remove("hidden");
+      $("accountEmail").textContent = "Signed in as: " + (user.email || "your account");
+    }
+
+    $("showSignup").addEventListener("click", () => openForm("signup"));
+    $("showLogin").addEventListener("click", () => openForm("login"));
+    $("cancelAuth").addEventListener("click", () => $("authPanel").classList.add("hidden"));
+
+    $("authForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!configured) {
+        showMessage("Setup is not finished yet. Add your Supabase Project URL and Publishable key to this file, then publish the website again.");
+        return;
+      }
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      const fullName = $("fullName").value.trim();
+      $("submitAuth").disabled = true;
+      try {
+        if (mode === "signup") {
+          const { data, error } = await supabase.auth.signUp({
+            email, password,
+            options: { data: { full_name: fullName } }
+          });
+          if (error) throw error;
+          if (data.session) {
+            showAccount(data.user);
+          } else {
+            showMessage("Registration received. Check your email and follow the confirmation link before signing in.");
+          }
+        } else {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showAccount(data.user);
+        }
+      } catch (error) {
+        showMessage(error.message || "Something went wrong. Please try again.");
+      } finally {
+        $("submitAuth").disabled = false;
+      }
+    });
+
+    $("signOut").addEventListener("click", async () => {
+      if (!supabase) return;
+      const { error } = await supabase.auth.signOut();
+      if (error) showMessage(error.message, true);
+      else $("accountPanel").classList.add("hidden");
+    });
+
+    if (configured) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) showAccount(session.user);
+      supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) showAccount(session.user);
+      });
+    }
+  </script>
+</body>
+</html>
